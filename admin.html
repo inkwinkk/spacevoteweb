@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceVote · Prototype ผู้ดูแลระบบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Anuphan',sans-serif;background:#0E2A47}
+sc-if{display:contents}sc-if[value=false]{display:none}
+.bar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;gap:8px;align-items:center;padding:8px 12px;background:rgba(14,42,71,.92);color:#fff;font-size:14px}
+.bar a,.bar button{color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:8px;padding:8px 12px;text-decoration:none;font:inherit;cursor:pointer;min-height:36px}
+.bar span{flex:1}
+#app{padding-top:52px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<style>body{background:#fff}</style>
+<div class="bar"><a href="./">← เลือก prototype</a><span>SpaceVote · Prototype ผู้ดูแลระบบ</span><button type="button" id="restart">เริ่มใหม่</button></div>
+<div id="app"></div>
+<script src="admin.js"></script>
+<script>
+{
+const t = {"name": "Blue 01", "tone": "สดใส เป็นมิตร", "font": "'Anuphan', sans-serif", "P": "#01568D", "D": "#013E66", "S": "#FFCC03", "OS": "#0B2540", "TINT": "#DEF2FF", "SURF": "#F4F4F4", "HL": "#FFCC03", "HLD": "#8A6A00", "OK": "#A9EDB6", "BG": "linear-gradient(30deg, #9CC4E2 0%, #3B7DB0 30%, #01568D 60%, #013E66 100%)"};
+const app = document.getElementById('app');
+let s, tt;
+const fit = () => { const el = app.firstElementChild; if (el) el.style.zoom = innerWidth / 1280; };
+const render = () => { app.innerHTML = '<div style="width:1280px">' + ADMIN.render(s, t) + '</div>'; fit(); };
+const say = m => { s.toast = m; clearTimeout(tt); tt = setTimeout(() => { s.toast = ''; render(); }, 1800); };
+const reset = () => { s = ADMIN.init({}); render(); scrollTo(0, 0); };
+app.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; e.preventDefault(); if (a.disabled) return; const r = ADMIN.act(s, a.dataset.a, say); render(); if (r === 'top') scrollTo(0, 0); });
+app.addEventListener('input', e => { const k = e.target.dataset.k; if (k && e.target.tagName !== 'SELECT') ADMIN.onInput(s, k, e.target.value, app, t); });
+app.addEventListener('change', e => { const k = e.target.dataset.k; if (k && e.target.tagName === 'SELECT') { ADMIN.onInput(s, k, e.target.value, app, t); render(); } });
+app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.k === 'q') { e.preventDefault(); render(); } });
+document.getElementById('restart').addEventListener('click', reset);
+addEventListener('resize', fit);
+reset();
+}
+</script>
+</body>
+</html>
